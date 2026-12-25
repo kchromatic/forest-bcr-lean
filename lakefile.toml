@@ -1,0 +1,12 @@
+name = "forestbcr"
+version = "1.0.0"
+defaultTargets = ["ForestBCR"]
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier.git"
+rev = "f18cfe4f675c142f9502e3cc33191ad2d4212ee0"
+
+[[lean_lib]]
+name = "ForestBCR"
+allowNonModules = true

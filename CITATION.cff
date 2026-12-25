@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the version of the Lean formalization you used. Cite the accompanying paper for the mathematical results."
+type: software
+license: Apache-2.0
+title: "Lean 4 formalization of Rounding the Bidirected Cut Relaxation for Steiner Forest Below Two"
+version: "1.0.0"
+repository-code: "https://github.com/kchromatic/forest-bcr-lean"
+authors:
+  - family-names: "Alimi"
+    given-names: "Morteza"
+    affiliation: "University of Augsburg"
+  - family-names: "Byrka"
+    given-names: "Jarosław"
+    affiliation: "University of Wrocław"
+  - family-names: "Łukasiewicz"
+    given-names: "Krzysztof"
+abstract: >-
+  This Lean 4 formalization proves an integrality gap of at most
+  2 - 1/115000 for the bidirected cut relaxation for Steiner Forest
+  (Forest-BCR). For nonnegative rational edge costs and a supplied
+  rational feasible point, it proves that a deterministic polynomial-time
+  rounding algorithm achieves the same factor. The integrality gap bound
+  also holds for nonnegative real costs.
+keywords:
+  - Steiner forest
+  - Forest-BCR
+  - integrality gap
+  - approximation algorithms
+  - Lean 4

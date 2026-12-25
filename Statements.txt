@@ -1,0 +1,329 @@
+Checked 10891 declarations including 6348 theorem declarations. Axioms [Quot.sound, Classical.choice, propext]
+ForestBCR.forest_bcr {V E D : Type} [Fintype V] [Fintype E] [Fintype D] {G : ForestBCR.Network V E D} {c : E → ℝ}
+  {x : ForestBCR.Point E D V} (hv : G.Valid id x) (hc : ∀ (e : E), 0 ≤ c e) :
+  ∃ F,
+    (∀ (i : D), G.Path F (G.first i) (G.second i)) ∧
+      G.forest F ∧ ∑ e ∈ F, c e ≤ (2 - 1 / 115000) * ∑ r, ∑ e, c e * (x.fwd r e + x.rev r e)
+ForestBCR.Poly.forest_bcr_polynomial :
+  ForestBCR.Poly.BitTime ForestBCR.Poly.roundForest ForestBCR.Poly.binaryRequest ∧
+    ∀ {n m d : ℕ} (G : ForestBCR.Network (Fin n) (Fin m) (Fin d)) (c : Fin m → ℚ) (p : ForestBCR.Poly.RatPoint m d n),
+      (∀ (e : Fin m), 0 ≤ c e) →
+        G.Valid id p.real →
+          have F := ForestBCR.Poly.edges m (ForestBCR.Poly.roundForest (ForestBCR.Poly.request G c p));
+          (∀ (i : Fin d), G.Path F (G.first i) (G.second i)) ∧
+            G.forest F ∧
+              ∑ e ∈ F, ForestBCR.Poly.realWeights c e ≤
+                (2 - 1 / 115000) * ∑ r, ∑ e, ForestBCR.Poly.realWeights c e * (p.real.fwd r e + p.real.rev r e)
+ForestBCR.Network.Valid.sharp {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D]
+  {G : ForestBCR.Network V E D} {root : R → V} {x : ForestBCR.Point E D R} {c : E → ℝ} (hv : G.Valid root x)
+  (hc : ∀ (e : E), 0 ≤ c e) : ForestBCR.Achieves G x c (2 - 1 / 114847)
+ForestBCR.Poly.roundForest_time : ForestBCR.Poly.BitTime ForestBCR.Poly.roundForest ForestBCR.Poly.binaryRequest
+ForestBCR.Poly.roundForest_sharp {n m d : ℕ} (G : ForestBCR.Network (Fin n) (Fin m) (Fin d)) (c : Fin m → ℚ)
+  (p : ForestBCR.Poly.RatPoint m d n) (hc : ∀ (i : Fin m), 0 ≤ c i) (hp : G.Valid id p.real) :
+  have F := ForestBCR.Poly.edges m (ForestBCR.Poly.roundForest (ForestBCR.Poly.request G c p));
+  G.feasible F ∧
+    G.forest F ∧
+      ForestBCR.price (ForestBCR.Poly.realWeights c) F ≤
+        (2 - 1 / 114847) * ForestBCR.budget (ForestBCR.Poly.realWeights c) p.real.total
+ForestBCR.Network.integrality_gap {V E D : Type} [Fintype E] {G : ForestBCR.Network V E D} {c : E → ℝ} [Fintype V]
+  [Fintype D] (hs : G.feasible Finset.univ) (hc : ∀ (e : E), 0 ≤ c e) :
+  ∃ F x,
+    G.feasible F ∧
+      G.forest F ∧
+        G.Valid id x ∧
+          (∀ (T : Finset E), G.feasible T → ForestBCR.price c F ≤ ForestBCR.price c T) ∧
+            (∀ (y : ForestBCR.Point E D V), G.Valid id y → ForestBCR.budget c x.total ≤ ForestBCR.budget c y.total) ∧
+              ForestBCR.budget c x.total ≤ ForestBCR.price c F ∧
+                ForestBCR.price c F ≤ (2 - 1 / 114847) * ForestBCR.budget c x.total ∧
+                  (0 < ForestBCR.budget c x.total → ForestBCR.price c F / ForestBCR.budget c x.total ≤ 2 - 1 / 115000)
+def ForestBCR.Optima : {V E D : Type} →
+  [Fintype V] → [Fintype E] → ForestBCR.Network V E D → (E → ℝ) → ForestBCR.Point E D V → Finset E → Prop :=
+fun {V E D} [Fintype V] [Fintype E] G c x F =>
+  (∀ (e : E), 0 ≤ c e) ∧
+    G.Valid id x ∧
+      0 < ForestBCR.budget c x.total ∧
+        (∀ (y : ForestBCR.Point E D V), G.Valid id y → ForestBCR.budget c x.total ≤ ForestBCR.budget c y.total) ∧
+          G.feasible F ∧ G.forest F ∧ ∀ (T : Finset E), G.feasible T → ForestBCR.price c F ≤ ForestBCR.price c T
+def ForestBCR.forestRatios : Set ℝ :=
+{z | ∃ V E D x x_1 x_2 G c x_3 F, ForestBCR.Optima G c x_3 F ∧ z = ForestBCR.price c F / ForestBCR.budget c x_3.total}
+ForestBCR.one_mem_forestRatios : 1 ∈ ForestBCR.forestRatios
+ForestBCR.forest_bcr_gap :
+  IsLUB ForestBCR.forestRatios (sSup ForestBCR.forestRatios) ∧
+    sSup ForestBCR.forestRatios ≤ 2 - 1 / 114847 ∧
+      sSup ForestBCR.forestRatios ≤ 2 - 1 / 115000 ∧ sSup ForestBCR.forestRatios < 2
+ForestBCR.Poly.trial_stability {n m d : ℕ} {G : ForestBCR.Network (Fin n) (Fin m) (Fin d)} {c : Fin m → ℚ}
+  {p : ForestBCR.Poly.RatPoint m d n} (hc : ∀ (i : Fin m), 0 ≤ c i) (hp : G.Valid id p.real) (hne : ¬G.feasible ∅) :
+  have a := ForestBCR.Poly.request G c p;
+  have F := ForestBCR.Poly.edges m (ForestBCR.Poly.locOutput a);
+  have O := ForestBCR.Poly.edges m (ForestBCR.Poly.pairOutput a);
+  have loc := ForestBCR.price (ForestBCR.Poly.realWeights c) F;
+  have pair := ForestBCR.price (ForestBCR.Poly.realWeights c) O;
+  G.feasible F ∧
+    G.forest F ∧
+      G.feasible O ∧
+        G.forest O ∧
+          (∃ i, ForestBCR.Poly.timedOutput a i = ForestBCR.Poly.locOutput a) ∧
+            (∀ (i : Fin 6), loc ≤ ForestBCR.Poly.maskPrice c (ForestBCR.Poly.timedOutput a i)) ∧
+              ForestBCR.Poly.maskPrice c (ForestBCR.Poly.roundForest a) = min loc pair ∧
+                ∃ L,
+                  G.History p.real.total ∅ (ForestBCR.Poly.realWeights c) L ∧
+                    ForestBCR.Poly.history a = ForestBCR.Poly.schedule L ∧
+                      have s := G.stats id p.real (ForestBCR.Poly.realWeights c) L;
+                      loc ≤ 2 * ForestBCR.Network.charged L ∧
+                        s.Z ≤ 15951 * (2 * s.B - loc) ∧
+                          s.B - s.M ≤ 15953 * (2 * s.B - loc) ∧ pair ≤ s.B + 114846 * (2 * s.B - loc)
+ForestBCR.Poly.two_candidates_time :
+  ForestBCR.Poly.BitTime (ForestBCR.Poly.locOutput ∘ ForestBCR.Poly.unpack) ForestBCR.Poly.binaryRequest ∧
+    ForestBCR.Poly.BitTime (ForestBCR.Poly.pairOutput ∘ ForestBCR.Poly.unpack) ForestBCR.Poly.binaryRequest
+ForestBCR.Network.History.stability {V E D R : Type} [Fintype V] [Fintype E] [Fintype D] [Fintype R]
+  {G : ForestBCR.Network V E D} {root : R → V} {x : ForestBCR.Point E D R} {L : List (ForestBCR.Network.Phase V E)}
+  {c : E → ℝ} [Nonempty D] (hist : G.History x.total ∅ c L) (hv : G.Valid root x) :
+  have s := G.stats root x c L;
+  ∃ F B,
+    G.feasible F ∧
+      G.forest F ∧
+        G.feasible B ∧
+          G.forest B ∧
+            ForestBCR.price c F ≤ 2 * ForestBCR.Network.charged L ∧
+              (∀ (U : Finset E),
+                  2 * G.savedRank U L - ForestBCR.price c U ≤ 2 * ForestBCR.Network.charged L - ForestBCR.price c F) ∧
+                s.Z ≤ 15951 * (2 * s.B - ForestBCR.price c F) ∧
+                  s.B - s.M ≤ 15953 * (2 * s.B - ForestBCR.price c F) ∧
+                    ForestBCR.price c B ≤ s.B + 114846 * (2 * s.B - ForestBCR.price c F)
+structure ForestBCR.Network.Valid {V E D R : Type} (G : ForestBCR.Network V E D) [Fintype E] [Fintype R] (root : R → V)
+  (x : ForestBCR.Point E D R) : Prop
+number of parameters: 9
+fields:
+  ForestBCR.Network.Valid.fwd : ∀ (r : R) (e : E), 0 ≤ x.fwd r e
+  ForestBCR.Network.Valid.rev : ∀ (r : R) (e : E), 0 ≤ x.rev r e
+  ForestBCR.Network.Valid.p : ∀ (i : D) (r : R), 0 ≤ x.p i r
+  ForestBCR.Network.Valid.mass : ∀ (i : D), ∑ r, x.p i r = 1
+  ForestBCR.Network.Valid.cut : ∀ (r : R) (i : D) (U : Finset V),
+      root r ∉ U → G.meet U i → x.p i r ≤ G.outgoing (x.fwd r) (x.rev r) U
+constructor:
+  ForestBCR.Network.Valid.mk {V E D R : Type} {G : ForestBCR.Network V E D} [Fintype E] [Fintype R] {root : R → V}
+    {x : ForestBCR.Point E D R} (fwd : ∀ (r : R) (e : E), 0 ≤ x.fwd r e) (rev : ∀ (r : R) (e : E), 0 ≤ x.rev r e)
+    (p : ∀ (i : D) (r : R), 0 ≤ x.p i r) (mass : ∀ (i : D), ∑ r, x.p i r = 1)
+    (cut : ∀ (r : R) (i : D) (U : Finset V), root r ∉ U → G.meet U i → x.p i r ≤ G.outgoing (x.fwd r) (x.rev r) U) :
+    G.Valid root x
+def ForestBCR.Network.forest : {V E D : Type} → ForestBCR.Network V E D → Finset E → Prop :=
+fun {V E D} G F => ∀ e ∈ F, ∃ U, G.crosses U e ∧ G.closed (F.erase e) U
+def ForestBCR.Network.outgoing : {V E D : Type} →
+  ForestBCR.Network V E D → [Fintype E] → (E → ℝ) → (E → ℝ) → Finset V → ℝ :=
+fun {V E D} G [Fintype E] f b U =>
+  ∑ e, ((if G.left e ∈ U ∧ G.right e ∉ U then f e else 0) + if G.right e ∈ U ∧ G.left e ∉ U then b e else 0)
+def ForestBCR.Achieves : {V E D R : Type} →
+  [Fintype E] → [Fintype R] → ForestBCR.Network V E D → ForestBCR.Point E D R → (E → ℝ) → ℝ → Prop :=
+fun {V E D R} [Fintype E] [Fintype R] G x c ρ =>
+  ∃ F, G.feasible F ∧ G.forest F ∧ ForestBCR.price c F ≤ ρ * ForestBCR.budget c x.total
+ForestBCR.Network.feasible_iff {V E D : Type} {G : ForestBCR.Network V E D} {F : Finset E} [Fintype V] :
+  G.feasible F ↔ ∀ (i : D), G.Path F (G.first i) (G.second i)
+ForestBCR.Network.forest_iff {V E D : Type} [Fintype V] {G : ForestBCR.Network V E D} {F : Finset E} :
+  G.forest F ↔ ∀ e ∈ F, ¬G.Path (F.erase e) (G.left e) (G.right e)
+ForestBCR.Network.feasible.integral {V E D : Type} [Fintype V] {G : ForestBCR.Network V E D} {F : Finset E} [Fintype E]
+  (hs : G.feasible F) {c : E → ℝ} (hc : ∀ (e : E), 0 ≤ c e) :
+  ∃ x, G.Valid id x ∧ ForestBCR.Network.Binary x ∧ ForestBCR.budget c x.total ≤ ForestBCR.price c F
+ForestBCR.Network.tests_iff {V D E R : Type} [Fintype V] [Fintype E] [Fintype R] {G : ForestBCR.Network V E D}
+  {x : ForestBCR.Point E D R} {root : R → V} : G.Valid root x ↔ ∃ f, G.Tests root x f
+ForestBCR.Network.Valid.project {V E D R : Type} {G : ForestBCR.Network V E D} [Fintype V] [Fintype E] [Fintype R]
+  {root : R → V} {x : ForestBCR.Point E D R} (h : G.Valid root x) (S : Finset E) : G.covers S x.total
+ForestBCR.Network.Valid.capped {V E D R : Type} [Fintype E] [Fintype R] {G : ForestBCR.Network V E D} {root : R → V}
+  {x : ForestBCR.Point E D R} (hx : G.Valid root x) : G.Valid root x.capped
+ForestBCR.Network.Valid.attains {V E D R : Type} [Fintype E] [Fintype R] {G : ForestBCR.Network V E D} {root : R → V}
+  {x : ForestBCR.Point E D R} {c : E → ℝ} (hv : G.Valid root x) (hc : ∀ (e : E), 0 ≤ c e) :
+  ∃ z,
+    G.Valid root z ∧
+      ∀ (y : ForestBCR.Point E D R), G.Valid root y → ForestBCR.budget c z.total ≤ ForestBCR.budget c y.total
+def ForestBCR.Network.Undirected : {V E D : Type} → [Fintype E] → ForestBCR.Network V E D → (E → ℝ) → Prop :=
+fun {V E D} [Fintype E] G u => (∀ (e : E), 0 ≤ u e) ∧ G.covers ∅ u
+ForestBCR.Network.compare_optima {V E D : Type} [Fintype E] {G : ForestBCR.Network V E D} {c : E → ℝ} [Fintype V]
+  [Fintype D] (hs : G.feasible Finset.univ) (hc : ∀ (e : E), 0 ≤ c e) :
+  ∃ u x F,
+    G.Undirected u ∧
+      (∀ (v : E → ℝ), G.Undirected v → ForestBCR.budget c u ≤ ForestBCR.budget c v) ∧
+        G.Valid id x ∧
+          (∀ (y : ForestBCR.Point E D V), G.Valid id y → ForestBCR.budget c x.total ≤ ForestBCR.budget c y.total) ∧
+            G.feasible F ∧
+              G.forest F ∧
+                (∀ (T : Finset E), G.feasible T → ForestBCR.price c F ≤ ForestBCR.price c T) ∧
+                  ForestBCR.budget c u ≤ ForestBCR.budget c x.total ∧ ForestBCR.budget c x.total ≤ ForestBCR.price c F
+ForestBCR.Network.Valid.star_bound {V E D R I : Type} [Fintype I] [Fintype E] [Fintype R] {G : ForestBCR.Network V E D}
+  {root : R → V} {x : ForestBCR.Point E D R} (h : G.Valid root x) {s : V} {leaf : I → V}
+  (hinj : Function.Injective leaf) (hne : ∀ (i : I), leaf i ≠ s)
+  (hd : ∀ (i : I), ∃ d, G.meet {s} d ∧ G.meet {leaf i} d) : ↑(Fintype.card I) ≤ ForestBCR.budget (fun x => 1) x.total
+ForestBCR.Network.star_example {V E D : Type} [Fintype V] [Fintype E] {G : ForestBCR.Network V E D} {s : V} [Fintype D]
+  (hn : 3 ≤ Fintype.card V) (a : V → V → E)
+  (ha : ∀ (v w : V), v ≠ w → G.left (a v w) = v ∧ G.right (a v w) = w ∨ G.left (a v w) = w ∧ G.right (a v w) = v)
+  (hd : ∀ (v : V), v ≠ s → ∃ d, G.meet {s} d ∧ G.meet {v} d) :
+  have c := fun x => 1;
+  have n := ↑(Fintype.card V);
+  ∃ u x F,
+    G.Undirected u ∧
+      (∀ (v : E → ℝ), G.Undirected v → ForestBCR.budget c u ≤ ForestBCR.budget c v) ∧
+        G.Valid id x ∧
+          (∀ (y : ForestBCR.Point E D V), G.Valid id y → ForestBCR.budget c x.total ≤ ForestBCR.budget c y.total) ∧
+            G.feasible F ∧
+              G.forest F ∧
+                (∀ (T : Finset E), G.feasible T → ForestBCR.price c F ≤ ForestBCR.price c T) ∧
+                  ForestBCR.budget c u = n / 2 ∧ ForestBCR.budget c x.total = n - 1 ∧ ForestBCR.price c F = n - 1
+structure ForestBCR.Network.Representatives {V E D : Type} (G : ForestBCR.Network V E D) [Fintype V] [Fintype D]
+  [Fintype E] : Type
+number of parameters: 7
+fields:
+  ForestBCR.Network.Representatives.fwd : V → E → ℝ
+  ForestBCR.Network.Representatives.rev : V → E → ℝ
+  ForestBCR.Network.Representatives.share : Finset V → V → ℝ
+  ForestBCR.Network.Representatives.paid : E → ℝ
+  ForestBCR.Network.Representatives.fwd_nn : ∀ (r : V) (e : E), 0 ≤ self.fwd r e
+  ForestBCR.Network.Representatives.rev_nn : ∀ (r : V) (e : E), 0 ≤ self.rev r e
+  ForestBCR.Network.Representatives.share_nn : ∀ (i : D) (r : V), 0 ≤ self.share (G.demandComponent i) r
+  ForestBCR.Network.Representatives.mass : ∀ (i : D), ∑ r, self.share (G.demandComponent i) r = 1
+  ForestBCR.Network.Representatives.outward : ∀ (i : D) (r : V) (S : Finset V),
+      r ∈ S → ¬G.demandComponent i ⊆ S → self.share (G.demandComponent i) r ≤ G.outgoing (self.fwd r) (self.rev r) S
+  ForestBCR.Network.Representatives.edge : ∀ (e : E), ∑ r, (self.fwd r e + self.rev r e) ≤ self.paid e
+constructor:
+  ForestBCR.Network.Representatives.mk {V E D : Type} {G : ForestBCR.Network V E D} [Fintype V] [Fintype D] [Fintype E]
+    (fwd rev : V → E → ℝ) (share : Finset V → V → ℝ) (paid : E → ℝ) (fwd_nn : ∀ (r : V) (e : E), 0 ≤ fwd r e)
+    (rev_nn : ∀ (r : V) (e : E), 0 ≤ rev r e) (share_nn : ∀ (i : D) (r : V), 0 ≤ share (G.demandComponent i) r)
+    (mass : ∀ (i : D), ∑ r, share (G.demandComponent i) r = 1)
+    (outward :
+      ∀ (i : D) (r : V) (S : Finset V),
+        r ∈ S → ¬G.demandComponent i ⊆ S → share (G.demandComponent i) r ≤ G.outgoing (fwd r) (rev r) S)
+    (edge : ∀ (e : E), ∑ r, (fwd r e + rev r e) ≤ paid e) : G.Representatives
+ForestBCR.Network.Representatives.toForestBCR {V E D : Type} {G : ForestBCR.Network V E D} [Fintype V] [Fintype D]
+  [Fintype E] (a : G.Representatives) {c : E → ℝ} (hc : ∀ (e : E), 0 ≤ c e) :
+  G.Valid id a.point ∧ ForestBCR.budget c a.point.total ≤ ForestBCR.budget c a.paid
+ForestBCR.Network.Valid.share_identities {V E D R : Type} [Fintype E] [Fintype R] {G : ForestBCR.Network V E D}
+  {root : R → V} {x : ForestBCR.Point E D R} (h : G.Valid root x) (i j : D) :
+  ∑ r, max (x.p i r) (x.p j r) = 1 + (∑ r, |x.p i r - x.p j r|) / 2 ∧
+    ∑ r, min (x.p i r) (x.p j r) = 1 - (∑ r, |x.p i r - x.p j r|) / 2
+ForestBCR.Network.Valid.shared_cut {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] {G : ForestBCR.Network V E D}
+  {root : R → V} {x : ForestBCR.Point E D R} {U : Finset V} {i j : D} (h : G.Valid root x)
+  (hi : ForestBCR.splits U (G.first i) (G.second i)) (hj : ForestBCR.splits U (G.first j) (G.second j)) :
+  1 + (∑ r, |x.p i r - x.p j r|) / 2 ≤ G.load x.total U
+ForestBCR.Network.Valid.third_part {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] {G : ForestBCR.Network V E D}
+  {root : R → V} {x : ForestBCR.Point E D R} {U S T : Finset V} {i j : D} [Fintype D] {P : Finset E}
+  (h : G.Valid root x) (hu : U ∈ G.act P) (hs : S ∈ G.act P) (ht : T ∈ G.act P) (hus : U ≠ S) (hut : U ≠ T)
+  (hst : S ≠ T) (hi : ForestBCR.splits U (G.first i) (G.second i)) (hj : ForestBCR.splits U (G.first j) (G.second j))
+  (hsi : ForestBCR.splits S (G.first i) (G.second i)) (htj : ForestBCR.splits T (G.first j) (G.second j)) :
+  have extra := ∑ A ∈ G.act P, G.load x.total A - G.maxCharge x P;
+  1 - (∑ r, |x.p i r - x.p j r|) / 2 ≤ extra ∧ 1 ≤ G.load x.total U - 1 + extra
+ForestBCR.Pruning.Run.root_estimate {V E D R : Type} [Fintype V] [Fintype E] [Fintype D] [LinearOrder D] [Fintype R]
+  [Nonempty D] {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)} {c : E → ℝ} {t : ℝ}
+  (hist : H.G.History H.x.total ∅ c L) (hs : H.Sync L) (ho : H.G.Ordered L)
+  (ht : ∀ (F : Finset E), 2 * H.G.savedRank F L - ForestBCR.price c F ≤ t) :
+  have s := H.G.stats H.root H.x c L;
+  (1 - ForestBCR.Params.h / 2) * H.thirdTotal L ≤
+    t / ForestBCR.Params.q + s.F / ForestBCR.Params.h +
+      2 * (1 + ForestBCR.Params.p / ForestBCR.Params.q) * (s.F + s.excess)
+ForestBCR.Pruning.Run.width_of_purchases {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D]
+  [LinearOrder D] {H : ForestBCR.Pruning.Run V E D R} {k : Finset E → Finset V → D}
+  {L : List (ForestBCR.Network.Phase V E)} {c : E → ℝ} {P : Finset E} {t₀ : ℝ} (hist : H.G.History H.x.total P c L)
+  (hs : H.Sync L) (ho : H.G.Ordered L) (hk : ∀ (t : ℕ), H.Primary t (k (H.edges t))) (hn : 0 ≤ t₀)
+  (hall : ∀ (S : Finset E), 2 * H.G.savedRank S L - ForestBCR.price c S ≤ t₀) :
+  have s := H.G.stats H.root H.x c L;
+  (1 - ForestBCR.Params.h / 2) * H.widthTotal k L ≤
+    5 * Real.log 5 / 3 * (3 / 2 * t₀ + 5 * s.excess + s.F / ForestBCR.Params.h) + 3 * (s.F + H.thirdTotal L)
+ForestBCR.Ext.exterior {V E D R : Type} [Fintype V] [Fintype E] [Fintype D] [LinearOrder D] [Fintype R]
+  {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)} {k : Finset E → Finset V → D} {c : E → ℝ}
+  [Nonempty D] (hist : H.G.History H.x.total ∅ c L) (hs : H.Sync L) (ho : H.G.Ordered L)
+  (hk : ∀ (t : ℕ), H.Primary t (k (H.edges t))) {t₀ : ℝ}
+  (ht : ∀ (F : Finset E), 2 * H.G.savedRank F L - ForestBCR.price c F ≤ t₀) :
+  have s := H.G.stats H.root H.x c L;
+  (2 * ForestBCR.Params.A - 3 - 3 * ForestBCR.Params.hG / 2) * (H.exteriorTotal k L - t₀ / (2 - ForestBCR.Params.A)) ≤
+    t₀ / ForestBCR.Params.q + ForestBCR.Params.p / ForestBCR.Params.q * (2 * H.thirdTotal L + 2 * s.F + 2 * s.excess) +
+          3 * s.excess +
+        2 * (ForestBCR.Params.A + 1) * H.widthTotal k L +
+      (s.F + 2 * H.widthTotal k L) / ForestBCR.Params.hG
+ForestBCR.Pruning.Run.Previous.pair_exists {V E D R J : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D]
+  [LinearOrder D] {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)}
+  {k : Finset E → Finset V → D} {P : Finset E} {c : E → ℝ} {S : Finset (D × Bool)} {u : D × Bool} {r : R}
+  [LinearOrder J] (d : H.Previous k L r S u J) (hist : H.G.History H.x.total P c L) (hs : H.Sync L) (ho : H.G.Ordered L)
+  (hk : ∀ (t : ℕ), H.Primary t (k (H.edges t))) (hp : H.Packed k L c S) {N : ℕ} (hn : d.active.card ≤ N)
+  {Z : E ⊕ E → ForestBCR.Subdivision.Partition} {B : Finset (E ⊕ E)}
+  (hz : ForestBCR.Pruning.Run.Previous.clean H k L c r N Z)
+  (h : ForestBCR.Routing.Route H.G.src H.G.dst (H.root r) (H.loc u) B) : Nonempty (d.Pair hist hs ho hk N Z B)
+ForestBCR.Subdivision.Mesh.total {V E D R : Type} [Fintype V] [Fintype E] {G : ForestBCR.Network V E D} {c : E → ℝ}
+  {L : List (ForestBCR.Network.Phase V E)} {P : Finset E} (z : ForestBCR.Subdivision.Mesh E R)
+  {y : ForestBCR.Point E D R} [Fintype R] [Fintype D] (hist : G.History y.total P c L) (root : R → V) :
+  ∑ u, z.allot G L root c y u = (G.stats root y c L).excess
+ForestBCR.Pruning.Run.Register.restore_all {V E D R J : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D]
+  [LinearOrder D] {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)}
+  {k : Finset E → Finset V → D} {P : Finset E} {c : E → ℝ} {S : Finset (D × Bool)} [LinearOrder J] [Fintype J]
+  (b : H.Register k L S J) (hist : H.G.History H.x.total P c L) (hs : H.Sync L) (ho : H.G.Ordered L)
+  (hk : ∀ (t : ℕ), H.Primary t (k (H.edges t))) (hp : H.Packed k L c S) :
+  have v := b.tokens hist hs ho hk hp;
+  ∑ t, v.mass t * (v.v t).charge ≤
+    ForestBCR.Params.y * H.rayTotal k L S + ForestBCR.Params.Q * (H.G.stats H.root H.x c L).excess
+ForestBCR.Pruning.Run.duration_bound {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D] [LinearOrder D]
+  {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)} {k : Finset E → Finset V → D}
+  {P : Finset E} {c : E → ℝ} {S : Finset (D × Bool)} {t : ℝ} (hist : H.G.History H.x.total P c L) (hs : H.Sync L)
+  (ho : H.G.Ordered L) (hk : ∀ (t : ℕ), H.Primary t (k (H.edges t))) (hp : H.Packed k L c S)
+  (ht : ∀ (F : Finset E), 2 * H.G.savedRank F L - ForestBCR.price c F ≤ t)
+  (hdel : ∑ u ∈ Sᶜ, H.lifetime k L u ≤ t / (2 - ForestBCR.Params.A)) : H.DurationBound k L c t S
+ForestBCR.Pruning.Run.isolated {V E D R : Type} [Fintype V] [Fintype E] [Fintype R] [Fintype D] [LinearOrder D]
+  {H : ForestBCR.Pruning.Run V E D R} {L : List (ForestBCR.Network.Phase V E)} {c : E → ℝ} {K : Finset E → Finset V → D}
+  (h : H.G.History H.x.total ∅ c L) (hs : H.Sync L) (ho : H.G.Ordered L) (hk : ∀ (t : ℕ), H.Primary t (K (H.edges t))) :
+  have s := H.G.stats H.root H.x c L;
+  ∃ F,
+    H.G.feasible F ∧
+      H.G.forest F ∧
+        ForestBCR.price c F ≤
+          s.B - s.J - s.Ds +
+            20 / 3 *
+              (2 * H.thirdTotal L + 3 * s.F + 2 * s.excess + s.Z + 5 / 2 * H.widthTotal K L + H.exteriorTotal K L +
+                  (4 * (20 / 3) + 10) * s.Ds +
+                2 * s.J)
+def ForestBCR.Poly.BitTime : {I : Type} → (I → ForestBCR.Poly.Mask) → (I ↪ List Bool) → Prop :=
+fun {I} A input =>
+  ∃ C d k State,
+    ∃ (_ : Finite State),
+      ∃ tm,
+        ∀ (a : I),
+          have bound := C * ((input a).length + 1) ^ d;
+          tm.ComputesInTimeAndSpace (input a) (ForestBCR.Poly.maskEnc (A a)) bound bound
+def ForestBCR.Poly.roundForest : ForestBCR.Poly.Request → ForestBCR.Poly.Mask :=
+ForestBCR.Poly.seven ForestBCR.Flow.builder (ForestBCR.Poly.Deletion.Spine.tests ForestBCR.Poly.RangeTrial.catalog)
+  (ForestBCR.Poly.RangeTrial.trialWith ForestBCR.Poly.realized ForestBCR.Poly.RangeTrial.menu)
+ForestBCR.Flow.builder_time :
+  Turing.MultiTapeTM.ComputableInPolyTime ForestBCR.Flow.builder ForestBCR.Poly.requestEnc
+    ForestBCR.Poly.Paired.pairPathsEnc
+ForestBCR.Flow.paths {n m d : ℕ} (G : ForestBCR.Network (Fin n) (Fin m) (Fin d)) (c : Fin m → ℚ)
+  (p : ForestBCR.Poly.RatPoint m d n) (hp : G.Valid id p.real) {L : List (ForestBCR.Network.Phase (Fin n) (Fin m))}
+  (hist : G.History p.real.total ∅ (ForestBCR.Poly.realWeights c) L)
+  (hlog : ForestBCR.Poly.history (ForestBCR.Poly.request G c p) = ForestBCR.Poly.schedule L) :
+  ForestBCR.Poly.Paired.PathWitness hp c L (ForestBCR.Flow.builder (ForestBCR.Poly.request G c p))
+ForestBCR.Poly.RayChoice.physical_trials (Q : ForestBCR.Poly.Deletion.Spine.Catalog)
+  (W : ForestBCR.Poly.RayChoice.Builder) (hQ : ForestBCR.Poly.Deletion.Spine.Efficient Q)
+  (hW : ForestBCR.Poly.RayChoice.Fast W) :
+  ForestBCR.Poly.BitTime (ForestBCR.Poly.RayChoice.round Q W) ForestBCR.Poly.binaryRequest ∧
+    ∀ {n m d : ℕ} (G : ForestBCR.Network (Fin n) (Fin m) (Fin d)) (c : Fin m → ℚ) (p : ForestBCR.Poly.RatPoint m d n),
+      (∀ (e : Fin m), 0 ≤ c e) →
+        ∀ (hp : G.Valid id p.real),
+          ForestBCR.Poly.RayChoice.Listed Q W G c p hp →
+            have F := ForestBCR.Poly.edges m (ForestBCR.Poly.RayChoice.round Q W (ForestBCR.Poly.request G c p));
+            G.feasible F ∧
+              G.forest F ∧
+                ForestBCR.price (ForestBCR.Poly.realWeights c) F ≤
+                  (2 - 1 / 115000) * ForestBCR.budget (ForestBCR.Poly.realWeights c) p.real.total
+ForestBCR.Poly.RangeTrial.covered {n m d : ℕ} {G : ForestBCR.Network (Fin n) (Fin m) (Fin d)} {c : Fin m → ℚ}
+  {p : ForestBCR.Poly.RatPoint m d n} (hc : ∀ (i : Fin m), 0 ≤ c i) (hp : G.Valid id p.real) :
+  ForestBCR.Poly.RangeTrial.Covered ForestBCR.Poly.RangeTrial.catalog ForestBCR.Poly.RangeTrial.menu G c p hp
+'ForestBCR.forest_bcr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Poly.forest_bcr_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.Valid.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Poly.roundForest_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Poly.roundForest_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.integrality_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.one_mem_forestRatios' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.forest_bcr_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Poly.trial_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Poly.two_candidates_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.History.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.tests_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.compare_optima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.star_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.Representatives.toForestBCR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Network.Valid.third_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Pruning.Run.Register.restore_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForestBCR.Pruning.Run.duration_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

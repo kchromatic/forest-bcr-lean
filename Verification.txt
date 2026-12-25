@@ -1,0 +1,57 @@
+Forest-BCR below two
+Verification of the 25 December 2026 manuscript snapshot
+
+Lean 4.37.0, x86_64 Linux, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d
+432 project proof modules, 55480 lines, plus ForestBCR.lean.
+The aggregate imports all 432 modules directly. The seven roots of
+the project import graph are BitStability, FlowTests, GapSupremum,
+PruningStability, Representative, SharedCut and StarExample.
+
+Build procedure
+
+The first build began with no project artifacts. It compiled the 422
+retained modules and then the ten separated or new modules and the
+final aggregate. A second build started from an extraction containing
+all final proof sources and no project artifacts. A third build used
+another empty project build directory with the final 1.0.0 package
+metadata. All three builds used
+bash verify.sh and lake env lean --run Replay.lean on the final sources.
+The audit output was byte-identical across all three runs. Statements.txt
+is the complete output of Audit.lean.
+
+External dependencies came from the local cache populated for the
+revisions in lake-manifest.json. For the offline builds a temporary
+manifest resolved package locations by local paths. The package lists,
+revision fields and remaining settings were compared with the included
+Git manifest. Lake warned about the switch from Git to path for
+cslib-frontier. The local Lake configuration file for each of the
+11 packages matched the file retrieved from its upstream repository
+at the pinned revision. These checks used cached external builds.
+A fresh online clone and rebuild of the dependencies was outside
+the scope of these tests.
+
+The axiom audit covers the transitive dependencies of every safe,
+nonpartial project declaration, including generated theorems. The
+kernel replay uses Lean's own kernel and starts from external imports
+only. A source scan also found no proof placeholders or local axioms.
+These checks do not establish equivalence to every step of the prose.
+
+All three builds and kernel replays reported
+
+Build completed successfully (5761 jobs).
+Checked 10891 declarations including 6348 theorem declarations. Axioms [Quot.sound, Classical.choice, propext]
+Replaying 10891 declarations from 433 modules including the aggregate
+Lean kernel replay accepted all 10891 declarations
+
+In addition, lake env leanchecker returned exit status zero on the
+following explicit arguments after the first build.
+
+ForestBCR.Gap ForestBCR.GeneralBit ForestBCR.BitStability
+ForestBCR.GapSupremum ForestBCR.PruningStability ForestBCR.Cap
+ForestBCR.Orientation ForestBCR.Optimum ForestBCR.FlowTests
+ForestBCR.Comparison ForestBCR.Representative ForestBCR.StarBound
+ForestBCR.StarExample ForestBCR.SharedCut
+
+Manuscript.sha256 identifies the two files in the accompanying
+manuscript snapshot before insertion of the software DOI.
+SHA256SUMS covers all tracked files except itself.
